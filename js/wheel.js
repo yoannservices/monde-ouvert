@@ -1,6 +1,6 @@
-/* Roue de sélection des véhicules (façon roue des armes de GTA V).
-   Maintenir Tab : la roue s'ouvre et le temps ralentit. Survoler une catégorie fait apparaître
-   ses véhicules autour d'elle ; relâcher Tab (ou cliquer) fait apparaître le véhicule survolé. */
+/* Roue de sélection des véhicules : disque de papier à fenêtres découpées.
+   Maintenir Tab : le disque tourne à l'ouverture. Survoler une catégorie fait apparaître
+   ses véhicules en cartes de papier autour ; relâcher Tab (ou cliquer) prend le véhicule survolé. */
 const ICONS = {
   car: '<path d="M6 30l5-11c1-2 3-3 5-3h20c2 0 4 1 5 3l5 11h3c1 0 2 1 2 2v7c0 1-1 2-2 2h-3a6 6 0 0 1-12 0H22a6 6 0 0 1-12 0H6c-1 0-2-1-2-2v-7c0-1 1-2 2-2zm9-1h28l-4-8c0-1-1-1-2-1H19c-1 0-2 0-2 1z"/>',
   bike: '<path d="M13 40a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm38 4a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM13 32l9-12h12l6-6h8l-3 4h-3l-5 6 8 8h-4l-7-7-8 7H22l5-8h-4z"/>',
@@ -17,42 +17,53 @@ export function createWheel(cats, onPick) {
   let mx = innerWidth / 2, my = innerHeight / 2;
 
   function layout() {
-    const s = Math.min(innerWidth, innerHeight);
-    R_OUT = Math.max(150, Math.min(240, s * 0.26)); R_IN = R_OUT * 0.42;
-    cx = innerWidth / 2; cy = innerHeight / 2;
-    svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
-    let h = `<defs><radialGradient id="wg" cx="50%" cy="50%" r="50%"><stop offset="40%" stop-color="rgba(10,14,20,.0)"/><stop offset="100%" stop-color="rgba(10,14,20,.55)"/></radialGradient></defs>`;
+    const W = innerWidth, H = innerHeight, s = Math.min(W, H);
+    R_OUT = Math.max(150, Math.min(230, s * 0.28)); R_IN = R_OUT * 0.5;
+    cx = W / 2; cy = H / 2;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const p = (r, a) => `${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r}`;
+    const sector = (r0, r1, a0, a1) => `M${p(r0, a0)} L${p(r1, a0)} A${r1} ${r1} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0} ${r0} 0 0 0 ${p(r0, a0)}Z`;
+    let holes = '', disc = '', wins = '';
     cats.forEach((c, i) => {
-      const a0 = -Math.PI / 2 - segA / 2 + i * segA + 0.025, a1 = a0 + segA - 0.05;
-      const p = (r, a) => `${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r}`;
-      h += `<path class="seg" data-i="${i}" d="M${p(R_IN, a0)} L${p(R_OUT, a0)} A${R_OUT} ${R_OUT} 0 0 1 ${p(R_OUT, a1)} L${p(R_IN, a1)} A${R_IN} ${R_IN} 0 0 0 ${p(R_IN, a0)}Z"/>`;
-      const am = (a0 + a1) / 2, rm = (R_IN + R_OUT) / 2, ix = cx + Math.cos(am) * rm, iy = cy + Math.sin(am) * rm, sc = R_OUT / 240;
-      h += `<g class="ico" data-i="${i}" transform="translate(${ix - 26 * sc} ${iy - 34 * sc}) scale(${0.82 * sc})">${ICONS[c.icon]}</g>`;
-      h += `<text class="lbl" data-i="${i}" x="${ix}" y="${iy + 34 * sc}" text-anchor="middle">${c.name}</text>`;
+      const a0 = -Math.PI / 2 - segA / 2 + i * segA + 0.03, a1 = a0 + segA - 0.06;
+      disc += `<path class="seg" data-i="${i}" d="${sector(R_IN, R_OUT, a0, a1)}"/>`;
+      // fenêtre découpée : trou dans le disque, papier clair dessous, silhouette en aplat
+      const w0 = a0 + 0.08, w1 = a1 - 0.08, r0 = R_IN + 12, r1 = R_OUT - 14, wd = sector(r0, r1, w0, w1);
+      holes += `<path d="${wd}" fill="#000"/>`;
+      const am = (w0 + w1) / 2, rm = (r0 + r1) / 2, ix = cx + Math.cos(am) * rm, iy = cy + Math.sin(am) * rm, sc = R_OUT / 240;
+      wins += `<path class="win" data-i="${i}" d="${wd}"/>`;
+      wins += `<g class="ico" data-i="${i}" transform="translate(${ix - 26 * sc} ${iy - 40 * sc}) scale(${0.8 * sc})">${ICONS[c.icon]}</g>`;
+      wins += `<text class="lbl" data-i="${i}" x="${ix}" y="${iy + 30 * sc}" text-anchor="middle">${c.name}</text>`;
     });
-    svg.innerHTML = h;
+    svg.innerHTML = `<defs>
+        <mask id="wdm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${holes}</mask>
+      </defs>
+      <circle cx="${cx}" cy="${cy}" r="${R_OUT + 18}" fill="#0f1826" stroke="#4a5d75" stroke-width="1"/>
+      <g id="wdisc"><g mask="url(#wdm)">${disc}</g>${wins}</g>`;
   }
   function vehAngles(ci) {
     const n = cats[ci].items.length, am = -Math.PI / 2 + ci * segA, step = Math.min(0.36, (segA * 1.6) / Math.max(1, n));
     return cats[ci].items.map((_, k) => am + (k - (n - 1) / 2) * step);
   }
+  // cartes en rangée au-dessus du disque, espacées : jamais l'une sur l'autre
+  const cardY = () => Math.max(80, cy - R_OUT - 80);
+  const cardGap = n => Math.min(176, (innerWidth - 32) / Math.max(1, n));
   function renderCards() {
     cards.innerHTML = '';
     if (hoverCat < 0) return;
-    const angs = vehAngles(hoverCat), rc = R_OUT + Math.max(70, R_OUT * 0.42);
+    const n = cats[hoverCat].items.length, gap = cardGap(n);
     cats[hoverCat].items.forEach((v, k) => {
       const d = document.createElement('button');
       d.className = 'wcard' + (k === hoverVeh ? ' on' : '') + (current === v.id ? ' cur' : '');
-      d.style.left = (cx + Math.cos(angs[k]) * rc) + 'px'; d.style.top = (cy + Math.sin(angs[k]) * rc) + 'px';
+      d.style.left = (cx + (k - (n - 1) / 2) * gap) + 'px'; d.style.top = cardY() + 'px';
       d.style.animationDelay = (k * 40) + 'ms';
-      d.innerHTML = `${v.thumb ? `<img src="${v.thumb}" alt="">` : '<i></i>'}<span>${v.name}</span>`;
-      d.addEventListener('pointerenter', () => { hoverVeh = k; lastPick[hoverCat] = k; refresh(false); });
+      d.innerHTML = `${v.thumb ? `<img src="${v.thumb}" alt="">` : '<i></i>'}<span>${v.name}</span>`;      d.addEventListener('pointerenter', () => { hoverVeh = k; lastPick[hoverCat] = k; refresh(false); });
       d.addEventListener('click', e => { e.stopPropagation(); hoverVeh = k; close(true); });
       cards.appendChild(d);
     });
   }
   function refresh(rebuild = true) {
-    svg.querySelectorAll('.seg,.ico,.lbl').forEach(n => n.classList.toggle('on', +n.dataset.i === hoverCat));
+    svg.querySelectorAll('.seg,.win,.ico,.lbl').forEach(n => n.classList.toggle('on', +n.dataset.i === hoverCat));
     if (rebuild) renderCards();
     else cards.querySelectorAll('.wcard').forEach((c, k) => c.classList.toggle('on', k === hoverVeh));
     const v = hoverCat >= 0 ? cats[hoverCat].items[hoverVeh >= 0 ? hoverVeh : lastPick[hoverCat]] : null;
@@ -67,10 +78,10 @@ export function createWheel(cats, onPick) {
     if (d < R_OUT + 10) {
       let i = Math.round((a + Math.PI / 2) / segA); i = ((i % N) + N) % N;
       if (i !== hoverCat) { hoverCat = i; hoverVeh = -1; refresh(true); }
-    } else if (hoverCat >= 0) {
-      const angs = vehAngles(hoverCat); let best = -1, bd = 1e9;
-      angs.forEach((b, k) => { let dd = Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))); if (dd < bd) { bd = dd; best = k; } });
-      if (bd < 0.4 && best !== hoverVeh) { hoverVeh = best; lastPick[hoverCat] = best; refresh(false); }
+    } else if (hoverCat >= 0 && y < cardY() + 70) {
+      const n = cats[hoverCat].items.length, gap = cardGap(n);
+      const k = Math.round((x - cx) / gap + (n - 1) / 2);
+      if (k >= 0 && k < n && Math.abs(x - (cx + (k - (n - 1) / 2) * gap)) < gap / 2 && k !== hoverVeh) { hoverVeh = k; lastPick[hoverCat] = k; refresh(false); }
     }
   }
   function show() {
@@ -92,7 +103,7 @@ export function createWheel(cats, onPick) {
   }
   addEventListener('pointermove', e => track(e.clientX, e.clientY));
   addEventListener('resize', () => { if (open) { layout(); refresh(true); } });
-  el.addEventListener('click', e => { if (e.target.closest('.seg')) close(true); });
+  el.addEventListener('click', e => { if (e.target.closest('.seg,.win')) close(true); });
   el.addEventListener('wheel', e => {
     if (!open || hoverCat < 0) return;
     const n = cats[hoverCat].items.length, cur = hoverVeh >= 0 ? hoverVeh : lastPick[hoverCat];

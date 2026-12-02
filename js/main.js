@@ -12,6 +12,8 @@ import { createRoster, CATS } from './vehicles/index.js';
 import { createWheel } from './wheel.js';
 import { createHUD } from './hud.js';
 import { createAudio } from './audio.js';
+import { initMenu } from './menu.js';
+import { Q as QS, save as saveQ } from '../../../assets/quality.js';
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3, Q = THREE.Quaternion;
@@ -22,7 +24,10 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 const gpuName = (() => { try { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) { return ''; } })();
-let hiQ = !/intel|swiftshader|llvmpipe|mali|adreno|powervr|apple gpu/i.test(gpuName);
+const hiAuto = !/intel|swiftshader|llvmpipe|mali|adreno|powervr|apple gpu/i.test(gpuName);
+let hiQ = hiAuto; // qualité réelle, réglée par QS.mode (Réglages) : haut = belle, sinon moyenne/légère
+const syncQuality = () => { hiQ = QS.mode === 'haut' || (QS.mode === 'auto' && hiAuto); };
+syncQuality();
 const maxPR = () => hiQ ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
 renderer.setPixelRatio(maxPR());
 renderer.setSize(innerWidth, innerHeight);
@@ -48,7 +53,7 @@ const stars = (() => {
   s.frustumCulled = false; s.renderOrder = -999; scene.add(s); return s;
 })();
 const sun = new THREE.DirectionalLight(0xffffff, 3);
-sun.castShadow = true;
+sun.castShadow = QS.shadows;
 sun.shadow.mapSize.set(hiQ ? 2048 : 1024, hiQ ? 2048 : 1024);
 Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 1, far: 2500 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
@@ -291,16 +296,23 @@ function startGame() {
   paused = false; started = true;
   $('menu').classList.add('hide');
 }
-function openMenu() { paused = true; $('menu').classList.remove('hide'); $('go').textContent = 'Reprendre'; }
+const menu = initMenu({
+  onSound: on => { audio.muted = !on; hud.toast(on ? 'Son activé' : 'Son coupé'); },
+  soundOn: () => !audio.muted,
+  map: world.mapCanvas,
+});
+function openMenu() { paused = true; menu.setMode(true); $('menu').classList.remove('hide'); }
 $('go').onclick = startGame;
-$('qbtn').onclick = () => { hiQ = !hiQ; applyQuality(); };
+$('pause-btn').onclick = () => { if (started && !paused) openMenu(); };
+// qualité : réglages partagés (quality.js) ; X alterne belle / moyenne
+function setGameQuality(mode) { QS.mode = mode; saveQ(); dispatchEvent(new CustomEvent('gamesettings', { detail: { ...QS } })); }
+addEventListener('gamesettings', () => { syncQuality(); applyQuality(); });
 function applyQuality() {
   const sz = hiQ ? 2048 : 1024;
+  sun.castShadow = QS.shadows;
   if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   resScale = 1; renderer.setPixelRatio(maxPR()); composer.setPixelRatio(maxPR()); onResize();
-  $('qbtn').textContent = hiQ ? 'Qualité : haute' : 'Qualité : performance';
 }
-$('qbtn').textContent = hiQ ? 'Qualité : haute' : 'Qualité : performance';
 function toggleMap(on) {
   const show = on === undefined ? hud.bigmapEl.hidden : on;
   hud.bigmapEl.hidden = !show;
@@ -331,7 +343,7 @@ addEventListener('keydown', e => {
   else if (k === 'KeyM') toggleMap();
   else if (k === 'KeyN') { timeOfDay = (timeOfDay + 6) % 24; hud.toast('Heure : ' + fmtTime(timeOfDay)); }
   else if (k === 'KeyP') { audio.muted = !audio.muted; hud.toast(audio.muted ? 'Son coupé' : 'Son activé'); }
-  else if (k === 'KeyX') { hiQ = !hiQ; applyQuality(); hud.toast(hiQ ? 'Qualité haute' : 'Qualité performance'); }
+  else if (k === 'KeyX') { setGameQuality(hiQ ? 'moyen' : 'haut'); hud.toast(hiQ ? 'Qualité belle' : 'Qualité moyenne'); }
   else if (cur.onKey) cur.onKey(k);
 });
 addEventListener('keyup', e => { if (e.code === 'Tab') { wheel.close(true); return; } keys[e.code] = false; });
@@ -407,7 +419,7 @@ function adaptResolution(dt) {
   else if (frameAvg < 14 && resScale < 1) ns = Math.min(1, resScale + 0.05);
   if (ns !== resScale) { resScale = ns; const pr = maxPR() * resScale; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); onResize(); }
   slowT = frameAvg > 26 && resScale <= 0.6 ? slowT + 1 : 0;
-  if (slowT >= 4 && hiQ) { hiQ = false; applyQuality(); hud.toast('Qualité performance activée automatiquement (X pour changer)'); slowT = 0; }
+  if (slowT >= 4 && hiQ) { setGameQuality('moyen'); hud.toast('Qualité moyenne activée automatiquement (X pour changer)'); slowT = 0; }
 }
 requestAnimationFrame(frame);
 window.GameLoader.ready();

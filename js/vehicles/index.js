@@ -22,11 +22,11 @@ export const CATS = [
     { id: 'tesla', name: 'Tesla Roadster', desc: 'Roule sur les murs et les plafonds, propulseurs, boost et tonneaux.' },
     { id: 'super', name: 'Supercar V12', desc: '850 ch, 345 km/h, grip énorme. Frein à main pour drifter.' },
     { id: 'flycar', name: 'Voiture volante', desc: 'Style « Let There Be Flight » : O pour voler, 3 modes (Hover & Fly, Drone, Vol).' },
-    { id: 'drift', name: 'Voiture de drift', desc: 'Propulsion survireuse de Drift King : gaz et contre-braquage.' },
-    { id: 'f1', name: 'Formule 1', desc: "Monoplace d'Apex GP : appui énorme, 340 km/h, freinage monstrueux." },
+    { id: 'drift', name: 'Voiture de drift', desc: 'Propulsion survireuse de Face B : gaz et contre-braquage.' },
+    { id: 'f1', name: 'Formule 1', desc: "Monoplace de Point de Corde : appui énorme, 340 km/h, freinage monstrueux." },
   ] },
   { id: 'bike', name: 'Deux-roues', icon: 'bike', items: [
-    { id: 'moto', name: 'Ducati Panigale V4 R', desc: 'Superbike de 240 ch du Moto Rider, boîte automatique.' },
+    { id: 'moto', name: 'Ducati Panigale V4 R', desc: 'Superbike de 240 ch de Route des Cols, boîte automatique.' },
     { id: 'kukirin', name: 'Kukirin G6', desc: 'Trottinette électrique de 120 km/h : dérapages et wheelies.' },
     { id: 'freestyle', name: 'Trottinette freestyle', desc: 'Sauts, flips, tailwhips, barspins et grabs.' },
   ] },
@@ -39,7 +39,7 @@ export const CATS = [
     { id: 'pv40', name: 'PV-40', desc: 'VTOL privé à aile basculante et 4 turbopropulseurs.' },
   ] },
   { id: 'drone', name: 'Drones', icon: 'drone', items: [
-    { id: 'drone', name: 'Drone FPV 5"', desc: 'Freestyle 6S du FPV Racer : vue caméra, mode Angle ou Acro.' },
+    { id: 'drone', name: 'Drone FPV 5"', desc: 'Freestyle 6S de Signal Faible : vue caméra, mode Angle ou Acro.' },
   ] },
 ];
 

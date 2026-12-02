@@ -1,13 +1,17 @@
-/* Interface : compteur, jauges, minicarte, grande carte, messages, aide contextuelle */
+/* Interface : compteur, jauges, minicarte, grande carte (carte marine), messages, aide contextuelle */
 import { clamp } from './util.js';
+import { chartFrom } from './chart.js';
 
 const $ = id => document.getElementById(id);
+const INK = '#1b2b4b', ACCENT = '#e07a2f', PAPER = '#f4f6f5';
 
 export function createHUD(world) {
   const mini = $('mini'), mg = mini.getContext('2d');
   const bigmap = $('bigmap'), bmc = $('bigmapc'), bg = bmc.getContext('2d');
   let toastT = 0, trickT = 0, zoneT = 0, lastZone = '';
   const MAPSZ = world.mapCanvas.width, W2M = MAPSZ / world.SIZE;
+  const chart = () => chartFrom(world.mapCanvas, 1024);                 // minicarte : sans noms
+  const chartL = () => chartFrom(world.mapCanvas, 1024, { labels: true }); // carte M : avec noms
 
   function toast(t) { const e = $('msg'); e.textContent = t; e.classList.add('on'); toastT = 2.4; }
   function trick(title, sub) {
@@ -29,37 +33,35 @@ export function createHUD(world) {
     const S = mini.width, R = S / 2;
     mg.clearRect(0, 0, S, S);
     mg.save(); mg.beginPath(); mg.arc(R, R, R - 2, 0, Math.PI * 2); mg.clip();
-    mg.fillStyle = '#16384a'; mg.fillRect(0, 0, S, S);
+    mg.fillStyle = '#c6d5df'; mg.fillRect(0, 0, S, S);
     mg.translate(R, R); mg.rotate(-heading);
     const k = R / viewR, src = viewR * W2M * 1.5;
     const sx = (x + world.HALF) * W2M, sz = (z + world.HALF) * W2M;
-    mg.drawImage(world.mapCanvas, sx - src, sz - src, src * 2, src * 2, -viewR * 1.5 * k, -viewR * 1.5 * k, viewR * 3 * k, viewR * 3 * k);
+    mg.drawImage(chart(), sx - src, sz - src, src * 2, src * 2, -viewR * 1.5 * k, -viewR * 1.5 * k, viewR * 3 * k, viewR * 3 * k);
     // nord
     mg.restore();
     mg.save(); mg.translate(R, R);
     const na = -heading - Math.PI / 2, nr = R - 13;
-    mg.fillStyle = '#fff'; mg.font = 'bold 12px Barlow, sans-serif'; mg.textAlign = 'center'; mg.textBaseline = 'middle';
-    mg.beginPath(); mg.arc(Math.cos(na) * nr, Math.sin(na) * nr, 9, 0, Math.PI * 2); mg.fillStyle = 'rgba(10,14,20,.8)'; mg.fill();
-    mg.fillStyle = '#ff5a4a'; mg.fillText('N', Math.cos(na) * nr, Math.sin(na) * nr + 0.5);
-    // joueur
-    mg.fillStyle = '#ffd34a'; mg.strokeStyle = '#111'; mg.lineWidth = 2;
+    mg.fillStyle = INK; mg.font = '600 12px "Source Sans 3", sans-serif'; mg.textAlign = 'center'; mg.textBaseline = 'middle';
+    mg.beginPath(); mg.arc(Math.cos(na) * nr, Math.sin(na) * nr, 9, 0, Math.PI * 2); mg.fillStyle = PAPER; mg.fill();
+    mg.strokeStyle = INK; mg.lineWidth = 1; mg.stroke();
+    mg.fillStyle = INK; mg.fillText('N', Math.cos(na) * nr, Math.sin(na) * nr + 0.5);
+    // joueur : repère orange
+    mg.fillStyle = ACCENT; mg.strokeStyle = INK; mg.lineWidth = 1.5;
     mg.beginPath(); mg.moveTo(0, -9); mg.lineTo(6.5, 7); mg.lineTo(0, 3.5); mg.lineTo(-6.5, 7); mg.closePath(); mg.stroke(); mg.fill();
     mg.restore();
-    mg.strokeStyle = 'rgba(255,255,255,.35)'; mg.lineWidth = 3; mg.beginPath(); mg.arc(R, R, R - 2, 0, Math.PI * 2); mg.stroke();
+    mg.strokeStyle = INK; mg.lineWidth = 2; mg.beginPath(); mg.arc(R, R, R - 2, 0, Math.PI * 2); mg.stroke();
   }
   function drawBig(x, z, heading) {
     const S = Math.min(innerWidth, innerHeight) * 0.86 | 0;
     if (bmc.width !== S) { bmc.width = S; bmc.height = S; }
-    bg.drawImage(world.mapCanvas, 0, 0, S, S);
+    bg.drawImage(chartL(), 0, 0, S, S);
     const k = S / world.SIZE, px = (x + world.HALF) * k, pz = (z + world.HALF) * k;
-    bg.font = '600 13px Barlow, sans-serif'; bg.textAlign = 'center';
-    for (const [n, lx, lz] of LABELS) { bg.fillStyle = 'rgba(0,0,0,.55)'; bg.fillText(n, (lx + world.HALF) * k + 1, (lz + world.HALF) * k + 1); bg.fillStyle = '#fff'; bg.fillText(n, (lx + world.HALF) * k, (lz + world.HALF) * k); }
     bg.save(); bg.translate(px, pz); bg.rotate(heading);
-    bg.fillStyle = '#ffd34a'; bg.strokeStyle = '#111'; bg.lineWidth = 2;
+    bg.fillStyle = ACCENT; bg.strokeStyle = INK; bg.lineWidth = 1.5;
     bg.beginPath(); bg.moveTo(0, -11); bg.lineTo(8, 9); bg.lineTo(0, 4); bg.lineTo(-8, 9); bg.closePath(); bg.stroke(); bg.fill();
     bg.restore();
   }
-  const LABELS = [['Ville', 0, -40], ['Aéroport', 1700, 640], ['Parc de cascades', 1255, 1180], ['Désert', 1900, -1000], ['Montagnes', 0, -2550], ['Col des Aigles', 0, -2010], ['Forêt', -2100, -500], ['Campagne', 300, 1500], ['Lac', -1250, 1620], ['Plage', 0, 2850], ['Île aux Palmiers', 2950, 2950], ['Îlot du Phare', -3450, 380]];
 
   function speedo(sp, h) {
     const kmh = Math.round(sp * 3.6);

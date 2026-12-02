@@ -1,5 +1,8 @@
-# Monde Ouvert — île 3D multi-véhicules
+# Cap Libre — île 3D multi-véhicules
 
+Lancer : depuis `web/`, `npx --yes http-server . -p 5180 -c-1 -o`, puis http://localhost:5180/loisirs/monde-ouvert/ (configuration `site` de `web/.claude/launch.json`).
+
+(ancien nom : Monde Ouvert ; nom du dossier inchangé)
 Une île de 8 km où l'on peut changer de véhicule à tout moment avec une roue de sélection façon GTA V. Tous les véhicules de mes simulateurs sont réunis dans le même monde.
 
 ## La roue des véhicules
@@ -90,6 +93,8 @@ Il y a un cycle jour/nuit (fenêtres et lampadaires allumés la nuit). La carte 
 - **Le jeu :**
   - `js/main.js` : rendu, ciel, caméras, entrées, changement de véhicule
   - `js/wheel.js` : la roue
+  - `js/menu.js` : accueil, pause, réglages (cartouche de carte)
+  - `js/chart.js` : carte marine (trait fin) tirée de la carte du jeu
   - `js/hud.js` : l'interface
   - `js/audio.js` : les sons synthétisés
 
@@ -118,6 +123,7 @@ Résumé de ce que fait le code, tenu à jour à chaque modification : le lire s
 - **`realize`**, dans l'ordre : `after` (réglages propres au véhicule), `seatRotors` (hélicos : rotors du .glb masqués, rotors animés posés sur leurs moyeux et mis à leur rayon), caméras recalées `cams: { nom: [x, y, z, nouveau nom] }`, vitrage `glass`.
 - **Caméras (C)** : la liste de chaque véhicule est dans `js/vehicles/*.js` (`cams`) ; types `chase` et `attach` (point du modèle).
 - **Lumière** : bloom (`UnrealBloomPass`) intensité 0,55 la nuit à 0,28 le jour ; seuil 0,92 la nuit à 3 le jour (en dessous, les façades éclairées faisaient un voile blanc). Brouillard : fin entre 2 400 et 4 200 m, début à 15 %.
+- **DA** (passe 2, 2026-12-02) : carte marine. Accueil : `index.html` (`#chart`, carte du jeu redessinée par `js/chart.js` : eau aplat bleu-gris, côte et reliefs/routes en trait fin) et cartouche unique `#menu .book` (`js/menu.js`, pages Réglages et Commandes). Carte M plein écran : même tracé (`js/hud.js`, `chartFrom`), repère orange. HUD : petits blocs `.paper` sans rotation. Roue : disque sombre au trait fin (`js/wheel.js`, `style.css`). Polices : Libre Baskerville (titres), Source Sans 3 (interface). Réglages : `js/menu.js` écrit dans `Q` de `assets/quality.js` ; `X` alterne belle / moyenne. Pause : `#pause-btn` (`data-hk-skip` = map compass pause).
 - **Sauvegarde** : `monde:vehicle` (dernier véhicule), `monde:score`.
 
 ## Crédits des modèles 3D
