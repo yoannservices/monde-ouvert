@@ -1,4 +1,4 @@
-/* Tesla Roadster : physique d'origine (tesla-roadster/js/main.js). Adhérence totale : la voiture roule sur les
+/* Tesla Roadster : physique d'origine (apesanteur/js/main.js). Adhérence totale : la voiture roule sur les
    murs et les plafonds (immeubles, tunnels, tube 360°, looping), propulseurs dans l'axe du toit, boost, figures. */
 import * as THREE from 'three';
 import { clamp, lerp } from '../util.js';

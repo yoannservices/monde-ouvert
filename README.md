@@ -1,6 +1,6 @@
 # Cap Libre — île 3D multi-véhicules
 
-Lancer : depuis `web/`, `npx --yes http-server . -p 5180 -c-1 -o`, puis http://localhost:5180/loisirs/monde-ouvert/ (configuration `site` de `web/.claude/launch.json`).
+Lancer : depuis `web/`, `npx --yes http-server . -p 5180 -c-1 -o`, puis http://localhost:5180/loisirs/cap-libre/ (configuration `site` de `web/.claude/launch.json`).
 
 (ancien nom : Monde Ouvert ; nom du dossier inchangé)
 Une île de 8 km où l'on peut changer de véhicule à tout moment avec une roue de sélection façon GTA V. Tous les véhicules de mes simulateurs sont réunis dans le même monde.
@@ -109,7 +109,7 @@ Résumé de ce que fait le code, tenu à jour à chaque modification : le lire s
 
   | Véhicule | Fichier | Longueur | Notes |
   |---|---|---|---|
-  | tesla | `tesla-roadster` | 4,3 | Cockpit (−0,36 ; 0,97 ; 0,1) |
+  | tesla | `apesanteur` | 4,3 | Cockpit (−0,36 ; 0,97 ; 0,1) |
   | super | `ferrari-458` | 4,5 | yaw π ; Cockpit (−0,38 ; 1,0 ; 0,25) |
   | drift | `rally-subaru-impreza` | 4,35 | sans habitacle : vue « Capot » (0 ; 1,12 ; −0,7) |
   | f1 | `f1-lp830` | 5,7 | yaw π |

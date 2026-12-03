@@ -1,4 +1,4 @@
-/* Repris de kukirin/js/main.js (trottinettes électriques), adapté en module (three r165). */
+/* Repris de dernier-colis/js/main.js (trottinettes électriques), adapté en module (three r165). */
 export function createKukirinModel(THREE, RK){
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const SCOOTERS=[

@@ -1,4 +1,4 @@
-/* Repris de tesla-roadster/js/model.js, adapté en module (three r165). */
+/* Repris de apesanteur/js/model.js, adapté en module (three r165). */
 /* ===== Modèle 3D procédural de la Tesla Roadster (2e génération) =====
    Repère : avant = -Z, droite = +X, haut = +Y, roues posées sur y = 0.
    Longueur ~4,36 m, largeur ~2,06 m, hauteur ~1,16 m. */

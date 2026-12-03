@@ -1,4 +1,4 @@
-/* Repris de trottinette-freestyle/js/rider.js, adapté en module (three r165). */
+/* Repris de beton-brut/js/rider.js, adapté en module (three r165). */
 export function createFreestyleModel(THREE){
 const Rider = (() => {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);

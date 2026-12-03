@@ -1,4 +1,4 @@
-/* Repris de trottinette-freestyle/js/tricks.js (noms et points des figures). */
+/* Repris de beton-brut/js/tricks.js (noms et points des figures). */
 /* ═══════════════════════════════════════════════════════════
    FIGURES : noms, points, gaps et livre des figures
    ═══════════════════════════════════════════════════════════ */
